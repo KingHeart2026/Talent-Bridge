@@ -1,13 +1,11 @@
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-
 from app.database import get_db
 from app.models.user import User
 from app.models.job import Job
 from app.schemas.job import JobCreate, JobUpdate, JobResponse
 from app.services import job_service
-from app.routes.dependencies import get_current_user
+from app.dependencies.auth import get_current_user
 
 
 router = APIRouter(
@@ -16,16 +14,8 @@ router = APIRouter(
 )
 
 
-@router.post(
-    "/",
-    response_model=JobResponse,
-    status_code=status.HTTP_201_CREATED
-)
-def create_job(
-    data: JobCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
+@router.post("/", response_model=JobResponse, status_code=status.HTTP_201_CREATED)
+def create_job(data: JobCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if current_user.role not in ["candidate", "company"]:
         raise HTTPException(
             status_code=403,
@@ -51,12 +41,7 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{job_id}", response_model=JobResponse)
-def update_job(
-    job_id: int,
-    data: JobUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
+def update_job(job_id: int, data: JobUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     job = job_service.get_job(db, job_id)
 
     if not job:
@@ -72,11 +57,7 @@ def update_job(
 
 
 @router.delete("/{job_id}")
-def delete_job(
-    job_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
+def delete_job(job_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     job = job_service.get_job(db, job_id)
 
     if not job:

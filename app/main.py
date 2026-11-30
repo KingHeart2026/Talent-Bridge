@@ -3,6 +3,7 @@ from app.routes import auth
 from app.routes import candidates
 from app.routes import companies
 from app.routes import admin
+from app.routes import jobs, services
 
 
 app = FastAPI(
@@ -23,6 +24,10 @@ app.include_router(companies.router, prefix="/api/v1")
 
 # Register admin routes
 app.include_router(admin.router, prefix="/api/v1")
+
+app.include_router(jobs.router, prefix="/api/v1")
+
+app.include_router(services.router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["General"])

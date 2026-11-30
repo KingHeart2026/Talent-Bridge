@@ -1,3 +1,4 @@
+from app.models.service import ServiceApplication
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database import get_db
@@ -5,8 +6,7 @@ from app.models.user import User
 from app.schemas.service import (ServiceCreate, ServiceUpdate, ServiceResponse)
 from app.schemas.service import (ServiceApplicationCreate, ServiceApplicationResponse)
 from app.services import service_service
-from app.models.service import ServiceApplication
-from app.dependencies import get_current_user
+from app.dependencies.auth import get_current_user
 
 
 router = APIRouter(
