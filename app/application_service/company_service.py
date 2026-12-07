@@ -4,14 +4,14 @@ from app.models.company import Company
 from app.models.user import User
 
 def create_company(db: Session, current_user: User, company_data):
-    # Only employers can create company profiles.
+
     if current_user.role != "employer":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only employers can create company profiles"
         )
 
-    # One company per employer.
+    
     existing_company = db.query(Company).filter(Company.owner_id == current_user.id).first()
 
     if existing_company:
@@ -20,7 +20,7 @@ def create_company(db: Session, current_user: User, company_data):
             detail="You already have a company profile"
         )
 
-    # Accept only fields employers are allowed to provide.
+    
     data = company_data.model_dump(exclude_unset=True)
 
     allowed_fields = {"name", "description"}

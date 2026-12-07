@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.company import Company
 from app.models.user import UserRole
-from app.schemas.company import (CompanyCreate, CompanyResponse)
+from app.schemas.company import CompanyCreate, CompanyResponse
 from app.dependencies.auth import get_current_user
 
 router = APIRouter(
@@ -11,12 +11,12 @@ router = APIRouter(
     tags=["Companies"]
 )
 
-@router.post("/me", response_model=CompanyResponse, status_code=201)
+@router.post("/me", response_model=CompanyResponse, status_code=status.HTTP_201_CREATED)
 def create_company(company_data: CompanyCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
 
     if current_user.role != UserRole.employer:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Only employers can create companies"
         )
 
@@ -24,21 +24,24 @@ def create_company(company_data: CompanyCreate, db: Session = Depends(get_db), c
 
     if existing_company:
         raise HTTPException(
-            status_code=409,
+            status_code=status.HTTP_409_CONFLICT,
             detail="You already have a company"
         )
 
     company = Company(
         owner_id=current_user.id,
         name=company_data.name,
-        website=str(company_data.website)
-        if company_data.website else None,
-        description=company_data.description
+        description=company_data.description,
+        is_verified=False
     )
 
-    db.add(company)
-    db.commit()
-    db.refresh(company)
+    try:
+        db.add(company)
+        db.commit()
+        db.refresh(company)
+    except Exception:
+        db.rollback()
+        raise
 
     return company
 
@@ -48,7 +51,7 @@ def get_my_company(db: Session = Depends(get_db), current_user=Depends(get_curre
 
     if current_user.role != UserRole.employer:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Only employers can view company profiles"
         )
 
@@ -56,7 +59,7 @@ def get_my_company(db: Session = Depends(get_db), current_user=Depends(get_curre
 
     if not company:
         raise HTTPException(
-            status_code=404,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail="Company not found"
         )
 

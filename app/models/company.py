@@ -1,6 +1,8 @@
-from sqlalchemy import (String, Integer, Boolean, ForeignKey, Text)
+from sqlalchemy import (String, Integer, Boolean, ForeignKey, Text, DateTime)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
 from app.database import Base
+
 
 class Company(Base):
     __tablename__ = "companies"
@@ -12,7 +14,7 @@ class Company(Base):
     )
 
     owner_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"),               #the foreign key ensures that the company references to an existing user.
+        ForeignKey("users.id"),
         unique=True,
         nullable=False
     )
@@ -33,7 +35,29 @@ class Company(Base):
         nullable=False
     )
 
+    verification_status: Mapped[str] = mapped_column(
+        String(30),
+        default="pending",
+        nullable=False
+    )
+
+    rejection_reason: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    reviewed_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"),
+        nullable=True
+    )
+
+    reviewed_at = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
     owner = relationship(
         "User",
-        back_populates="company"
+        back_populates="company",
+        foreign_keys=[owner_id]
     )

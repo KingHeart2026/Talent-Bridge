@@ -1,4 +1,4 @@
-from sqlalchemy import (Integer, String, ForeignKey, DateTime, UniqueConstraint)
+from sqlalchemy import (Integer, String, ForeignKey, DateTime, Text, UniqueConstraint)
 from datetime import datetime
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
@@ -51,8 +51,12 @@ class Application(Base):
         nullable=False
     )
 
-    note_for_awarness: Mapped[str | None] =mapped_column(
-            String(100),
-            nullable=True
-        )
-    
+    cv_path: Mapped[str | None] = mapped_column(
+    String(500),
+    nullable=True
+    )
+
+    note_for_awarness: Mapped[str | None] = mapped_column(
+    String(100),
+    nullable=True
+    )

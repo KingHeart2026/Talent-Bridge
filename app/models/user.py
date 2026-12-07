@@ -1,6 +1,5 @@
 from sqlalchemy import String, Integer, Boolean, Enum
-from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 import enum
@@ -9,6 +8,7 @@ class UserRole(str, enum.Enum):
     candidate = "candidate"
     employer = "employer"
     admin = "admin"
+
 
 class User(Base):
     __tablename__ = "users"
@@ -48,10 +48,18 @@ class User(Base):
         nullable=False
     )
 
+    # Email verification
+    is_email_verified: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
     company = relationship(
         "Company",
         back_populates="owner",
-        uselist=False
+        uselist=False,
+        foreign_keys="Company.owner_id"
     )
 
     candidate_profile = relationship(

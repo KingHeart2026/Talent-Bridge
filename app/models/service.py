@@ -1,4 +1,3 @@
-
 from sqlalchemy import (Column, Integer, String, Text, ForeignKey, DateTime, UniqueConstraint)
 from sqlalchemy.sql import func
 from app.database import Base
@@ -12,13 +11,13 @@ class Service(Base):
     category = Column(String(100), nullable=False)
     location = Column(String(150), nullable=False)
     price = Column(String(100), nullable=True)
-    status = Column(String(30), default="active", nullable=False)
-    owner_id = Column(
-        Integer,
-        ForeignKey("users.id"),
-        nullable=False
-    )
+    status = Column(String(30), default="pending", nullable=False)
+    rejection_reason = Column(Text, nullable=True)
+    reviewed_by = Column(ForeignKey("users.id"), nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
 
 
 class ServiceApplication(Base):
